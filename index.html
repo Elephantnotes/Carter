@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Elephant Notes</title>
+  <style>
+    /* Minimal realistic notes app styling (green theme) */
+    :root{
+      --bg:#f4fbf6;
+      --panel:#ffffff;
+      --accent:#2e8b57; /* sea green */
+      --accent-2:#3aa167;
+      --muted:#6b6f6a;
+      --glass: rgba(46,139,87,0.06);
+      --shadow: 0 6px 18px rgba(20,20,20,0.06);
+      --radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#eef9ef);color:#1b1e1b}
+    .app{
+      max-width:1100px;margin:36px auto;padding:22px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;margin-bottom:18px;
+    }
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:var(--shadow);
+    }
+    .brand h1{margin:0;font-size:20px}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+
+    .card{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+    /* Layout */
+    .layout{display:grid;grid-template-columns:320px 1fr;margin-top:16px;gap:18px}
+
+    /* Sidebar (notes list) */
+    .sidebar{padding:14px}
+    .search{display:flex;gap:8px;margin-bottom:12px}
+    .search input{flex:1;padding:10px;border-radius:9px;border:1px solid #e6efe6;background:var(--glass)}
+    .note-list{display:flex;flex-direction:column;gap:8px}
+    .note-item{padding:12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+    .note-item:hover{background:#f6fff6}
+    .note-item.active{background:linear-gradient(90deg, rgba(58,161,103,0.08), rgba(46,139,87,0.04));border:1px solid rgba(46,139,87,0.12)}
+    .note-title{font-weight:600}
+    .note-excerpt{color:var(--muted);font-size:13px;margin-top:6px}
+
+    /* Main pane */
+    .main{padding:20px}
+    .note-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .note-meta{color:var(--muted);font-size:13px}
+    .note-body{margin-top:18px;line-height:1.6;white-space:pre-wrap}
+
+    /* Login */
+    .login-wrap{max-width:420px;margin:48px auto}
+    .login-card{padding:22px}
+    .field{display:flex;flex-direction:column;margin-bottom:12px}
+    .field label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .field input{padding:11px;border-radius:10px;border:1px solid #e7efe7}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(46,139,87,0.12)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #f0f6f0}
+    .user-info{display:flex;align-items:center;gap:12px}
+    .avatar{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+
+    /* small screens */
+    @media (max-width:820px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{order:2}
+      .main{order:1}
+    }
+
+    /* subtle footer */
+    footer{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">
+      <div class="logo">EN</div>
+      <div>
+        <h1>Elephant Notes</h1>
+        <p>Secure notes · Sync disabled</p>
+      </div>
+    </div>
+
+    <div id="root"></div>
+
+    <footer>Elephant Notes — Built with simple HTML/CSS/JS</footer>
+  </div>
+
+  <script>
+    // Credentials (client-side for this demo/game)
+    const VALID_EMAIL = "simoneliascarter1956@gmail.com";
+    const VALID_PW = "aurumvitaest";
+
+    // Prepopulated notes (Option A) — titles and bodies as provided
+    const NOTES = [
+      {
+        id: cryptoRandomId(),
+        title: "The Path",
+        body: `Damn.\nDamn The Council and damn the bastard that runs it.\nIn hindsight, I should probably have been slightly more subtle with my presentation to them. I fear that there is no way they will assist me now.\nI's not all bad though, I was quietly chatting to a member before we began and ascertained the starting location of the path. They were quite happy to give it to me, likely assumed I was looking to join. Fool.\n\n“New exercise park, 2nd machine as you move from West to East, QR code.”\n\nI tailed another to their home. Managed to make an etching but their medallion was incomplete...`
+      },
+      {
+        id: cryptoRandomId(),
+        title: "Uisce Beatha, Uisce Báis",
+        meta: "03/11/2025",
+        body: `These novels are a struggle to get through. References to "Uisce báis" were easy to find - within the first few pages. I have found the bottle, buried haphazardly in a grove in Tara. Only took me an hour to find and dig up. There appears to be something inside and I shall open it tonight.\n\nI will most certainly need "Uisce beatha" too before this is over. I do hope the little team I've hired have done their bloody job and scoured over those infernal books. We plan to meet on Tuesday November 4th, in the evening at 18:15 at the opening in the wall between Luttrell and Plunket Hall on the foot path parallel to the Summerhill road.\nI will ask them what they've found but I'm afraid they won't be getting any of my money haha!`
+      },
+      {
+        id: cryptoRandomId(),
+        title: "The Cipher Key",
+        body: `I am progressing along the path.\n\nI have hired a cryptographer from Belgium to examine this odd cipher.\n\nUpdate 03/11/2025\n\nI fear The Council may come looking for me after our unfortunate disagreement. Perhaps even return the favour and look through my room? There is a bathroom in the basement of the hotel. I have stashed the cipher there in an envelope, under the fourth sink on the left.`
+      }
+    ];
+
+    // Utility: small random id for DOM keys
+    function cryptoRandomId(){
+      return Math.random().toString(36).slice(2,9)
+    }
+
+    // Simple DOM app
+    const root = document.getElementById('root');
+
+    // Check if user already "logged in" in this browser session
+    const sessionKey = 'Elephant_logged_in';
+    const loggedIn = sessionStorage.getItem(sessionKey) === '1';
+
+    if(loggedIn){
+      renderApp();
+    } else {
+      renderLogin();
+    }
+
+    function renderLogin(){
+      root.innerHTML = `
+        <div class="login-wrap">
+          <div class="card login-card">
+            <h2 style="margin-top:0">Sign in to Elephant Notes</h2>
+            <p style="color:var(--muted);margin-bottom:12px">Enter your email and password</p>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" autocomplete="username" placeholder="name@domain.com" />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="signin" class="btn">Sign in</button>
+              <div style="flex:1"></div>
+            </div>
+            <p id="loginError" style="color:#b00020;margin-top:12px;display:none">Invalid email or password.</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('signin').addEventListener('click',()=>{
+        const email = document.getElementById('email').value.trim();
+        const pw = document.getElementById('password').value;
+        if(email === VALID_EMAIL && pw === VALID_PW){
+          sessionStorage.setItem(sessionKey,'1');
+          renderApp();
+        } else {
+          const el = document.getElementById('loginError');
+          el.style.display = 'block';
+        }
+      });
+
+      // convenience for testing during development
+      document.getElementById('demo').addEventListener('click',()=>{
+        document.getElementById('email').value = VALID_EMAIL;
+        document.getElementById('password').value = VALID_PW;
+      });
+
+      // allow pressing enter to submit
+      ['email','password'].forEach(id=>{
+        document.getElementById(id).addEventListener('keydown', (ev)=>{
+          if(ev.key === 'Enter') document.getElementById('signin').click();
+        })
+      })
+    }
+
+    function renderApp(){
+      root.innerHTML = `
+        <div class="card">
+          <div class="topbar">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="avatar">S</div>
+              <div>
+                <div style="font-weight:700">Elephant Notes</div>
+                <div style="font-size:13px;color:var(--muted)">${VALID_EMAIL}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="lockBtn" class="btn ghost">Lock</button>
+            </div>
+          </div>
+          <div class="layout">
+            <div class="sidebar">
+              <div class="search">
+                <input id="search" placeholder="Search notes..." />
+                <button id="newNote" class="btn ghost">New</button>
+              </div>
+              <div class="note-list" id="noteList"></div>
+            </div>
+            <div class="main">
+              <div id="noteView" style="min-height:220px;padding-right:6px">
+                <!-- note content injected here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('lockBtn').addEventListener('click', ()=>{
+        sessionStorage.removeItem(sessionKey);
+        location.reload();
+      });
+
+      const noteListEl = document.getElementById('noteList');
+      const noteViewEl = document.getElementById('noteView');
+      const searchEl = document.getElementById('search');
+      const newNoteBtn = document.getElementById('newNote');
+
+      // use a shallow copy of NOTES for this session
+      let notes = NOTES.slice();
+      let selectedId = notes[0] && notes[0].id;
+
+      function renderList(filtered){
+        noteListEl.innerHTML = '';
+        (filtered || notes).forEach(n=>{
+          const div = document.createElement('div');
+          div.className = 'note-item' + (n.id === selectedId? ' active':'');
+          div.innerHTML = `<div class="note-title">${escapeHtml(n.title)}</div><div class="note-excerpt">${escapeHtml((n.body||'').slice(0,120))}</div>`;
+          div.addEventListener('click', ()=>{ selectedId = n.id; renderList(); renderNote(); });
+          noteListEl.appendChild(div);
+        })
+      }
+
+      function renderNote(){
+        const n = notes.find(x=>x.id===selectedId) || notes[0];
+        if(!n){ noteViewEl.innerHTML = '<p style="color:var(--muted)">No notes available.</p>'; return; }
+        noteViewEl.innerHTML = `
+          <div class="note-header">
+            <div>
+              <div style="font-size:20px;font-weight:700">${escapeHtml(n.title)}</div>
+              <div class="note-meta">${n.meta? escapeHtml(n.meta): ''}</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button id="exportBtn" class="btn ghost">Export</button>
+            </div>
+          </div>
+          <div class="note-body">${escapeHtml(n.body)}</div>
+        `;
+        document.getElementById('exportBtn').addEventListener('click', ()=>{
+          const blob = new Blob([JSON.stringify(notes, null, 2)], {type:'application/json'});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = 'Elephant-notes.json'; a.click(); URL.revokeObjectURL(url);
+        })
+      }
+
+      // new note (protected: only creates a local note in this session)
+      newNoteBtn.addEventListener('click', ()=>{
+        const title = prompt('New note title');
+        if(!title) return;
+        const body = prompt('Note body (you can paste multi-line text)') || '';
+        const obj = { id: cryptoRandomId(), title, body };
+        notes.unshift(obj);
+        selectedId = obj.id;
+        renderList(); renderNote();
+      })
+
+      searchEl.addEventListener('input', ()=>{
+        const q = searchEl.value.trim().toLowerCase();
+        if(!q){ renderList(); return; }
+        const filtered = notes.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q));
+        renderList(filtered);
+      })
+
+      renderList(); renderNote();
+    }
+
+    // tiny html escape
+    function escapeHtml(s){
+      return String(s)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/\'/g,'&#39;');
+    }
+  </script>
+</body>
+</html>
